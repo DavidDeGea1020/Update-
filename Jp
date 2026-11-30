@@ -1,0 +1,11 @@
+        - kind: SetVariable
+          id: setVariable_scDraftFlags
+          variable: Global.DraftFlags
+          value: |-
+            =With(
+              {
+                kept: Concat(Filter(Split(Global.DraftFlags, Char(10)), !IsBlank(Trim(Value)) && !StartsWith(Value, "- [" & Topic.SectionName & "]")), Value, Char(10)),
+                added: If(IsBlank(Trim(Topic.StoredDraft)), "", IfError(Concat(Table(ParseJSON(Topic.StoredDraft).hr_flags), "- [" & Topic.SectionName & "] " & Text(ThisRecord.Value.text), Char(10)), ""))
+              },
+              If(IsBlank(kept), added, If(IsBlank(added), kept, kept & Char(10) & added))
+            )
